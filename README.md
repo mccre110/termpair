@@ -15,7 +15,7 @@ View and control remote terminals from your browser with end-to-end encryption
 ## Why TermPair?
 
 * **Zero-knowledge sharing** -- your terminal is end-to-end encrypted (AES-128-GCM). The server is a blind relay that never sees your data.
-* **One command to share** -- run `termpair share`, send the link. Anyone with the link watches your terminal live in their browser.
+* **One command to share** -- run `termpair share`, send the link. Anyone with the link watches your terminal live in their browser. Use `--tunnel` to share over Cloudflare without running a server.
 * **Let others type** -- viewers can type in your terminal from the browser, or set `--read-only` to keep them watching.
 * **Public or private** -- private sessions are encrypted and link-only. Public sessions (`--public`) are listed on the landing page for anyone to discover and watch.
 * **Survive server restarts** -- if the server goes down, both sides automatically reconnect and resume where they left off.
@@ -52,13 +52,27 @@ cp target/release/termpair ~/.local/bin/
 
 ## Usage
 
-Start the server:
+Share a terminal through a Cloudflare tunnel (no server to run):
 
 ```
-termpair serve
+termpair --tunnel
 ```
 
-Share your terminal:
+or:
+
+```
+termpair share --tunnel
+```
+
+This starts a local TermPair server, exposes it with a Cloudflare quick tunnel (`cloudflared`), and prints a `https://*.trycloudflare.com` share link. Requires the [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) CLI.
+
+Start your own server:
+
+```
+termpair-server
+```
+
+Share against that server (or the default hosted one):
 
 ```
 termpair share
@@ -179,6 +193,7 @@ $ termpair share [OPTIONS]
   -r, --read-only     prevent browsers from typing
   -b, --open-browser  open the share link in a browser
       --public        public session (no encryption, read-only)
+      --tunnel        local server + Cloudflare quick tunnel (requires cloudflared)
 ```
 
 ## See Also

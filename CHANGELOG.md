@@ -1,3 +1,7 @@
+## Unreleased
+
+- [feature] `termpair --tunnel` / `termpair share --tunnel` starts a local server and exposes it via a Cloudflare quick tunnel (`cloudflared`), so you can share without running `termpair-server` separately
+
 ## 0.3.1.5
 
 - Update dependencies to fix a Python 3.10 incompatibility
