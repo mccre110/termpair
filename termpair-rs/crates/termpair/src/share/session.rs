@@ -166,6 +166,8 @@ fn get_terminal_size() -> (u16, u16) {
 pub struct ShareOptions {
     pub cmd: Vec<String>,
     pub url: String,
+    /// Public URL shown in the share link. Defaults to `url` when unset.
+    pub public_url: Option<String>,
     pub allow_browser_control: bool,
     pub open_browser: bool,
     pub is_public: bool,
@@ -177,6 +179,7 @@ pub async fn broadcast_terminal(opts: ShareOptions) -> Result<(), String> {
     let ShareOptions {
         cmd,
         url,
+        public_url,
         allow_browser_control,
         open_browser,
         is_public,
@@ -238,6 +241,7 @@ pub async fn broadcast_terminal(opts: ShareOptions) -> Result<(), String> {
         ShareOptions {
             cmd,
             url,
+            public_url,
             allow_browser_control,
             open_browser,
             is_public,
@@ -349,6 +353,7 @@ async fn run_parent(
     let ShareOptions {
         cmd,
         url,
+        public_url,
         allow_browser_control,
         open_browser,
         is_public,
@@ -356,6 +361,7 @@ async fn run_parent(
         reconnect_timeout,
     } = opts;
     let (rows, cols) = get_terminal_size();
+    let link_base = public_url.as_deref().unwrap_or(url.as_str());
 
     let ws_url = if url.starts_with("https://") {
         url.replacen("https://", "wss://", 1)
@@ -394,16 +400,19 @@ async fn run_parent(
     eprintln!("{d}{bar}{r}");
 
     let open_url = if is_public {
-        let public_url = format!("{}s/{}", url, terminal_id);
+        let public_share_url = format!("{}s/{}", link_base, terminal_id);
         eprintln!("\x1b[1;31m\u{25cf} Public Share My Claude session{r}");
         eprintln!();
-        eprintln!("  {d}Link:{r}       \x1b[4m{}{r}", public_url);
+        eprintln!("  {d}Link:{r}       \x1b[4m{}{r}", public_share_url);
         eprintln!("  {d}Encryption:{r} none");
         eprintln!("  {d}Viewers:{r}    read-only {d}(anyone can find this session){r}");
-        public_url
+        if public_url.is_some() {
+            eprintln!("  {d}Access:{r}     Cloudflare tunnel");
+        }
+        public_share_url
     } else {
         let secret_key_b64url = BASE64URL.encode(&aes_keys.bootstrap_key);
-        let share_url = format!("{}s/{}#{}", url, terminal_id, secret_key_b64url);
+        let share_url = format!("{}s/{}#{}", link_base, terminal_id, secret_key_b64url);
         eprintln!("\x1b[1;33m\u{25cf} Private Share My Claude session{r}");
         eprintln!();
         eprintln!("  {d}Link:{r}       \x1b[4m{}{r}", share_url);
@@ -412,6 +421,9 @@ async fn run_parent(
             eprintln!("  {d}Viewers:{r}    read + write {d}(only people with the link){r}");
         } else {
             eprintln!("  {d}Viewers:{r}    read-only {d}(only people with the link){r}");
+        }
+        if public_url.is_some() {
+            eprintln!("  {d}Access:{r}     Cloudflare tunnel");
         }
         share_url
     };
@@ -884,5 +896,5 @@ async fn run_parent(
     eprintln!("  {d}Duration:{r}    {}", duration_str);
     eprintln!("{d}{bar}{r}");
 
-    std::process::exit(0);
+    Ok(())
 }

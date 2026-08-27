@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 termpair-common = { path = "../termpair-common" }
+termpair-server = { path = "../termpair-server" }
 clap = { version = "4", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 tokio-tungstenite = { version = "0.26", features = ["rustls-tls-native-roots"] }
